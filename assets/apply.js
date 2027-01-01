@@ -2,6 +2,7 @@
    Back and an accidental refresh never lose them. Qualification is decided by the server. */
 (function () {
   const SRC = (new URLSearchParams(location.search).get("s") || "direct").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20) || "direct";
+  const track = (step) => { try { api("ap_step", { step }); } catch (e) {} };   // form drop-off tracking (hub + IGNITE)
   try { api("ap_hit", { src: (location.hostname.indexOf("joinfulltilt") >= 0 ? "join-" : "gh-") + SRC }); } catch (e) {}   // page-view count for the hub + IGNITE (no PII)
   const KEY = "ft_apply_v2";
   let st = {};
@@ -39,6 +40,7 @@
   bigs.forEach((b) => io.observe(b));
 
   function startFlow() {
+    if (!st.started) { st.started = true; save(); track("start"); }
     if (st.closed) { st.closed = false; save(); }
     $("#landing").hidden = true; $("#flow").hidden = false; window.scrollTo(0, 0);
     if (!st.result) { history.pushState({ s: i }, ""); render(); } else renderResult();
@@ -91,6 +93,7 @@
   function wire(q) {
     document.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
       st[q.key] = b.dataset.v; save();
+      if (q.key === "role" && !st.tracked_role) { st.tracked_role = true; save(); track("role"); }
       document.querySelectorAll(".opt").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       if (q.text) { $("#why_wrap").hidden = false; $("#go").hidden = false; return; }
       setTimeout(next, 180);
@@ -122,6 +125,7 @@
     go.disabled = false; go.textContent = "Continue to booking";
     if (!r.ok) { err.textContent = r.error || "Something went wrong. Try again."; return; }
     st.result = { id: r.id, status: r.status, booked: r.booked, slots: r.slots || [] }; save();
+    track("submit");
     renderResult();
   }
 
@@ -171,7 +175,8 @@
         if (r.slots) { st.result.slots = r.slots; st.pickT = ""; save(); renderSlots(); }
         $("#err").textContent = r.error || "Couldn't book that time. Try another."; btn.textContent = BOOK_TXT(); return;
       }
-      st.result.booked = r.booked; save(); renderBooked(new Date(r.booked));
+      st.result.booked = r.booked; save(); track("book");
+      renderBooked(new Date(r.booked));
     };
   }
 
