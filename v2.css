@@ -386,3 +386,33 @@ blockquote { text-align: center; max-width: 640px; margin-left: auto; margin-rig
 .tk > * { margin-right: 22px; }
 .money-n span.dash { font: inherit; color: inherit; margin: 0 0.04em; vertical-align: baseline; text-transform: none; }
 @media (max-width: 360px) { .money-n { font-size: 40px; } .money { padding-left: 16px; padding-right: 16px; } }
+
+/* ===== Button hover motion (Parker 2026-12-31): the button lifts, a light sweeps across it, the arrow slides ===== */
+.btn-gold { position: relative; overflow: hidden; }
+.btn-gold::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent); transform: skewX(-18deg); }
+.btn-gold svg { transition: transform 0.25s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) {
+  .btn-gold:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 9px 0 #c99a00, 0 22px 44px rgba(255, 210, 63, 0.5); }
+  .btn-gold:hover::after { animation: sheen 0.9s ease-out; }
+  .btn-gold:hover svg { transform: translateX(6px); animation: nudge 0.9s ease-in-out 0.25s infinite; }
+  .dark-btn:hover { box-shadow: 0 9px 0 #000, 0 22px 44px rgba(0, 0, 0, 0.35) !important; }
+}
+@keyframes sheen { to { left: 130%; } }
+@keyframes nudge { 0%, 100% { transform: translateX(6px); } 50% { transform: translateX(11px); } }
+
+/* ===== Landing-strip lights either side of "Life insurance sales": one row of 5 dots, same width as before,
+   lights chase toward the words like runway approach lights ===== */
+.kick-line::before, .kick-line::after { height: 6px; border-radius: 0;
+  -webkit-mask: radial-gradient(circle, #000 2.3px, transparent 2.8px) 0 50% / 20% 100% repeat-x;
+  mask: radial-gradient(circle, #000 2.3px, transparent 2.8px) 0 50% / 20% 100% repeat-x;
+  background: linear-gradient(90deg, rgba(255, 210, 63, 0.22) 0%, rgba(255, 210, 63, 0.22) 38%, #fff6c2 48%, #ffd23f 52%, rgba(255, 210, 63, 0.22) 62%, rgba(255, 210, 63, 0.22) 100%);
+  background-size: 250% 100%; animation: strip-in 1.6s linear infinite; }
+.kick-line::after { animation-name: strip-in-rev; }
+@keyframes strip-in { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@keyframes strip-in-rev { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kick-line::before, .kick-line::after { animation: none; background: rgba(255, 210, 63, 0.7); }
+  .btn-gold:hover::after, .btn-gold:hover svg { animation: none; }
+}
