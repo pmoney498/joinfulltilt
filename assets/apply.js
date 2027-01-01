@@ -2,6 +2,7 @@
    Back and an accidental refresh never lose them. Qualification is decided by the server. */
 (function () {
   const SRC = (new URLSearchParams(location.search).get("s") || "direct").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20) || "direct";
+  try { api("ap_hit", { src: (location.hostname.indexOf("joinfulltilt") >= 0 ? "join-" : "gh-") + SRC }); } catch (e) {}   // page-view count for the hub + IGNITE (no PII)
   const KEY = "ft_apply_v2";
   let st = {};
   try { st = JSON.parse(sessionStorage.getItem(KEY) || "{}"); } catch (e) {}
